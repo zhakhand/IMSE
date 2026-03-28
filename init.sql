@@ -96,19 +96,20 @@ CREATE TABLE IF NOT EXISTS playlist_song(
   FOREIGN KEY(song_id) REFERENCES song(id) ON DELETE CASCADE
 );
 
-CREATE TABLE IF NOT EXISTS subscription_type(
-  id INT AUTO_INCREMENT PRIMARY KEY,
-  name VARCHAR(255) NOT NULL,
-  price DECIMAL(10, 2) NOT NULL
-);
+-- CREATE TABLE IF NOT EXISTS subscription_type(
+--   id INT AUTO_INCREMENT PRIMARY KEY,
+--   name VARCHAR(255) NOT NULL,
+--   price DECIMAL(10, 2) NOT NULL
+-- );
 
 CREATE TABLE IF NOT EXISTS subscription(
   id INT AUTO_INCREMENT PRIMARY KEY,
-  type_id INT NOT NULL,
+  type VARCHAR(50) NOT NULL,
+  billing_fee DECIMAL(10, 2) NOT NULL,
+  billing_date DATE NOT NULL,
   listener_id INT NOT NULL,
   payment_status BIT DEFAULT 0,
-  FOREIGN KEY(listener_id) REFERENCES listener(user_id) ON DELETE CASCADE,
-  FOREIGN KEY(type_id) REFERENCES subscription_type(id)
+  FOREIGN KEY(listener_id) REFERENCES listener(user_id) ON DELETE CASCADE
 );
 
 CREATE TABLE IF NOT EXISTS billing_info(

@@ -18,7 +18,7 @@ CREATE TABLE IF NOT EXISTS listener(
   FOREIGN KEY(user_id) REFERENCES user(id) ON DELETE CASCADE
 );
 
-CREATE TABLE IF NOT EXISTS singer(
+CREATE TABLE IF NOT EXISTS artist(
   user_id INT PRIMARY KEY,
   artist_bio VARCHAR(255),
   verified_status BIT DEFAULT 0,
@@ -57,18 +57,18 @@ CREATE TABLE IF NOT EXISTS song(
 
 CREATE TABLE IF NOT EXISTS song_artist(
   song_id INT NOT NULL,
-  singer_id INT NOT NULL,
-  PRIMARY KEY(song_id, singer_id),
+  artist_id INT NOT NULL,
+  PRIMARY KEY(song_id, artist_id),
   FOREIGN KEY(song_id) REFERENCES song(id) ON DELETE CASCADE,
-  FOREIGN KEY(singer_id) REFERENCES singer(user_id) ON DELETE CASCADE
+  FOREIGN KEY(artist_id) REFERENCES artist(user_id) ON DELETE CASCADE
 );
 
 CREATE TABLE IF NOT EXISTS album_artist(
   album_id INT NOT NULL,
-  singer_id INT NOT NULL,
-  PRIMARY KEY(album_id, singer_id),
+  artist_id INT NOT NULL,
+  PRIMARY KEY(album_id, artist_id),
   FOREIGN KEY(album_id) REFERENCES album(id) ON DELETE CASCADE,
-  FOREIGN KEY(singer_id) REFERENCES singer(user_id) ON DELETE CASCADE
+  FOREIGN KEY(artist_id) REFERENCES artist(user_id) ON DELETE CASCADE
 );
 
 -- CREATE TABLE IF NOT EXISTS album_song(

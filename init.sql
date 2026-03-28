@@ -33,13 +33,6 @@ CREATE TABLE IF NOT EXISTS follow(
   FOREIGN KEY(followed_id) REFERENCES user(id) ON DELETE CASCADE
 );
 
-CREATE TABLE IF NOT EXISTS song(
-  id INT AUTO_INCREMENT PRIMARY KEY,
-  title VARCHAR(255) NOT NULL,
-  duration INT NOT NULL,
-  bpm INT NOT NULL
-);
-
 CREATE TABLE IF NOT EXISTS genre(
   id INT AUTO_INCREMENT PRIMARY KEY,
   name VARCHAR(255) NOT NULL
@@ -51,6 +44,15 @@ CREATE TABLE IF NOT EXISTS album(
   release_date DATE NOT NULL,
   genre_id INT NOT NULL,
   FOREIGN KEY(genre_id) REFERENCES genre(id)
+);
+
+CREATE TABLE IF NOT EXISTS song(
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  album_id INT NOT NULL,
+  title VARCHAR(255) NOT NULL,
+  duration INT NOT NULL,
+  bpm INT NOT NULL,
+  FOREIGN KEY(album_id) REFERENCES album(id) ON DELETE CASCADE
 );
 
 CREATE TABLE IF NOT EXISTS song_artist(
@@ -69,13 +71,13 @@ CREATE TABLE IF NOT EXISTS album_artist(
   FOREIGN KEY(singer_id) REFERENCES singer(user_id) ON DELETE CASCADE
 );
 
-CREATE TABLE IF NOT EXISTS album_song(
-  album_id INT NOT NULL,
-  song_id INT NOT NULL,
-  PRIMARY KEY(album_id, song_id),
-  FOREIGN KEY(album_id) REFERENCES album(id) ON DELETE CASCADE,
-  FOREIGN KEY(song_id) REFERENCES song(id) ON DELETE CASCADE
-);
+-- CREATE TABLE IF NOT EXISTS album_song(
+--   album_id INT NOT NULL,
+--   song_id INT NOT NULL,
+--   PRIMARY KEY(album_id, song_id),
+--   FOREIGN KEY(album_id) REFERENCES album(id) ON DELETE CASCADE,
+--   FOREIGN KEY(song_id) REFERENCES song(id) ON DELETE CASCADE
+-- );
 
 CREATE TABLE IF NOT EXISTS playlist(
   id INT AUTO_INCREMENT PRIMARY KEY,

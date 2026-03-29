@@ -107,14 +107,14 @@ CREATE TABLE IF NOT EXISTS subscription(
   type VARCHAR(50) NOT NULL,
   billing_fee DECIMAL(10, 2) NOT NULL,
   billing_date DATE NOT NULL,
-  listener_id INT NOT NULL,
+  listener_id INT UNIQUE NOT NULL,
   payment_status BIT DEFAULT 0,
   FOREIGN KEY(listener_id) REFERENCES listener(user_id) ON DELETE CASCADE
 );
 
 CREATE TABLE IF NOT EXISTS billing_info(
   id INT AUTO_INCREMENT PRIMARY KEY,
-  subscription_id INT NOT NULL,
+  subscription_id INT UNIQUE NOT NULL,
   last_four_digits VARCHAR(4) NOT NULL,
   last_billing_date DATE NOT NULL,
   next_billing_date DATE NOT NULL,

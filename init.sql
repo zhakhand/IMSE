@@ -33,17 +33,11 @@ CREATE TABLE IF NOT EXISTS follow(
   FOREIGN KEY(followed_id) REFERENCES user(id) ON DELETE CASCADE
 );
 
-CREATE TABLE IF NOT EXISTS genre(
-  id INT AUTO_INCREMENT PRIMARY KEY,
-  name VARCHAR(255) NOT NULL
-);
-
 CREATE TABLE IF NOT EXISTS album(
   id INT AUTO_INCREMENT PRIMARY KEY,
   title VARCHAR(255) NOT NULL,
   release_date DATE NOT NULL,
-  genre_id INT NOT NULL,
-  FOREIGN KEY(genre_id) REFERENCES genre(id)
+  genre VARCHAR(255) NOT NULL
 );
 
 CREATE TABLE IF NOT EXISTS song(
@@ -112,11 +106,11 @@ CREATE TABLE IF NOT EXISTS subscription(
   FOREIGN KEY(listener_id) REFERENCES listener(user_id) ON DELETE CASCADE
 );
 
-CREATE TABLE IF NOT EXISTS billing_info(
-  id INT AUTO_INCREMENT PRIMARY KEY,
-  subscription_id INT UNIQUE NOT NULL,
-  last_four_digits VARCHAR(4) NOT NULL,
-  last_billing_date DATE NOT NULL,
-  next_billing_date DATE NOT NULL,
-  FOREIGN KEY(subscription_id) REFERENCES subscription(id) ON DELETE CASCADE
-);
+-- CREATE TABLE IF NOT EXISTS billing_info(
+--   id INT AUTO_INCREMENT PRIMARY KEY,
+--   subscription_id INT UNIQUE NOT NULL,
+--   last_four_digits VARCHAR(4) NOT NULL,
+--   last_billing_date DATE NOT NULL,
+--   next_billing_date DATE NOT NULL,
+--   FOREIGN KEY(subscription_id) REFERENCES subscription(id) ON DELETE CASCADE
+-- );

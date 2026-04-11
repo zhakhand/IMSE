@@ -1,25 +1,31 @@
------------------------ USER  -----------------------------------
-INSERT INTO user (id, username, email, password, join_date) VALUES
-(101, 'alan_merf',  'alan@gmail.com',  'kas42313r3', '2026-04-05'),
-(102, 'maxmann',  'maxmann@gmail.com',  '98u31hkjjd', '2026-04-02'),
-(103, 'likatik', 'likatik@gmail.com', 'jd442jb66a', '2026-04-10');
+----------------------- USER -----------------------------------
+INSERT INTO user (id, username, email, password, follower_count) VALUES
+(1101, 'alan_merf', 'alan@gmail.com', 'kas42313r3', 0),
+(1102, 'maxmann', 'maxmann@gmail.com', '98u31hkjjd', 0),
+(1103, 'likatik', 'likatik@gmail.com', 'jd442jb66a', 0);
 
 ----------------------- LISTENER ---------------------------------
 INSERT INTO listener (user_id, region, premium_status) VALUES
-(101, 'Europe',         1),
-(102, 'North America',  0),
-(103, 'Europe',         1);
+(1101, 'Europe', b'1'),
+(1102, 'North America', b'0'),
+(1103, 'Europe', b'1');
+
+----------------------- SONG -------------------------------------
+INSERT INTO song (id, title, duration, bpm) VALUES
+(1301, 'Blue Light', 110, 110),
+(1302, 'City Drive', 220, 120),
+(1303, 'Low Moution', 200, 95);
 
 ----------------------- PLAYLIST ----------------------------------
-INSERT INTO playlist (id, name, description, is_public, creator) VALUES
-(201, 'Party 2025', 'Party songs from 2025', 1, 101),
-(202, 'Gym Mix',   'Energetic songs for training',   0, 102),
-(203, 'Pomodoro',    'Background music for studying',  1, 103);
+INSERT INTO playlist (id, user_id, name, description, is_public) VALUES
+(1201, 1101, 'Party 2025', 'Party songs from 2025', b'1'),
+(1202, 1102, 'Gym Mix', 'Energetic songs for training', b'0'),
+(1203, 1103, 'Pomodoro', 'Background music for studying', b'1');
 
 ---------------------- PLAYLIST-SONG -----------------------------
 INSERT INTO playlist_song (playlist_id, song_id) VALUES
-(201, 1),
-(201, 2),
-(202, 2),
-(202, 3),
-(203, 1);
+(1201, 1301),
+(1201, 1302),
+(1202, 1302),
+(1202, 1303),
+(1203, 1301);

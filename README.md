@@ -21,6 +21,10 @@ make shell
 ```bash
 make run SQL=path/to/sql
 ```
+If running SELECT
+```bash
+make run SQL=path/to/sql | less
+```
 
 # Cleanup
 ```bash

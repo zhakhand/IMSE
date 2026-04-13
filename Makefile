@@ -38,9 +38,12 @@ shell:
 	@echo "Connecting to the database..."
 	docker exec -it $(CONTAINER_NAME) mariadb -u admin -padmin123 spotify
 
-# make fill - to inject dummy data into the database
-fill:
-	@echo "Injecting dummy data into the database..."
-	docker exec -i $(CONTAINER_NAME) mariadb -u admin -padmin123 spotify < seed.sql
+# make run - to inject dummy data into the database
+run:
+ifeq ($(SQL),)
+	$(error SQL script not specified. Usage: make run SQL=your_script.sql)
+endif
+	@echo "Injecting dummy data into the database from $(SQL)..."
+	docker exec -i $(CONTAINER_NAME) mariadb -u admin -padmin123 spotify < $(SQL)
 
-.PHONY: setup up down logs clean shell fill
+.PHONY: setup up down logs clean shell run

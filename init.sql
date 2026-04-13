@@ -65,13 +65,6 @@ CREATE TABLE IF NOT EXISTS album_artist(
   FOREIGN KEY(artist_id) REFERENCES artist(user_id) ON DELETE CASCADE
 );
 
--- CREATE TABLE IF NOT EXISTS album_song(
---   album_id INT NOT NULL,
---   song_id INT NOT NULL,
---   PRIMARY KEY(album_id, song_id),
---   FOREIGN KEY(album_id) REFERENCES album(id) ON DELETE CASCADE,
---   FOREIGN KEY(song_id) REFERENCES song(id) ON DELETE CASCADE
--- );
 
 CREATE TABLE IF NOT EXISTS playlist(
   id INT AUTO_INCREMENT PRIMARY KEY,
@@ -90,11 +83,6 @@ CREATE TABLE IF NOT EXISTS playlist_song(
   FOREIGN KEY(song_id) REFERENCES song(id) ON DELETE CASCADE
 );
 
--- CREATE TABLE IF NOT EXISTS subscription_type(
---   id INT AUTO_INCREMENT PRIMARY KEY,
---   name VARCHAR(255) NOT NULL,
---   price DECIMAL(10, 2) NOT NULL
--- );
 
 CREATE TABLE IF NOT EXISTS subscription(
   id INT AUTO_INCREMENT PRIMARY KEY,
@@ -105,12 +93,3 @@ CREATE TABLE IF NOT EXISTS subscription(
   payment_status BIT DEFAULT 0,
   FOREIGN KEY(listener_id) REFERENCES listener(user_id) ON DELETE CASCADE
 );
-
--- CREATE TABLE IF NOT EXISTS billing_info(
---   id INT AUTO_INCREMENT PRIMARY KEY,
---   subscription_id INT UNIQUE NOT NULL,
---   last_four_digits VARCHAR(4) NOT NULL,
---   last_billing_date DATE NOT NULL,
---   next_billing_date DATE NOT NULL,
---   FOREIGN KEY(subscription_id) REFERENCES subscription(id) ON DELETE CASCADE
--- );

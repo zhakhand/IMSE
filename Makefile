@@ -39,11 +39,13 @@ shell:
 	docker exec -it $(CONTAINER_NAME) mariadb -u admin -padmin123 spotify
 
 # make run - to inject dummy data into the database
+# Usage: make run SQL=your_script.sql
+# If you want to see the output use: make run SQL=your_script.sql | less
 run:
 ifeq ($(SQL),)
 	$(error SQL script not specified. Usage: make run SQL=your_script.sql)
 endif
 	@echo "Injecting dummy data into the database from $(SQL)..."
-	docker exec -i $(CONTAINER_NAME) mariadb -u admin -padmin123 spotify < $(SQL)
+	docker exec -i $(CONTAINER_NAME) mariadb -t -u admin -padmin123 spotify < $(SQL)
 
 .PHONY: setup up down logs clean shell run

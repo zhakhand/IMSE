@@ -13,10 +13,28 @@ services:
       - ./init.sql:/docker-entrypoint-initdb.d/init.sql
       - mariadb:/var/lib/mysql
 
+  mongodb:
+    image: mongo:latest
+    container_name: mongodb_ise
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: admin
+      MONGO_INITDB_ROOT_PASSWORD: admin123
+      MONGO_INITDB_DATABASE: spotify_nosql
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongodb_data:/data/db
+
 volumes:
   mariadb:
     driver: local
     driver_opts:
       type: none
       device: ${HOME}/data/mariadb
+      o: bind
+  mongodb_data:
+    driver: local
+    driver_opts:
+      type: none
+      device: ${HOME}/data/mongodb
       o: bind

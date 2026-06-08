@@ -4,27 +4,31 @@
 - make
 
 # Setup
-- run `make` in your terminal in root directory of the project.
+- run `make` in your terminal in root directory of the project. This will start both MariaDB and MongoDB services.
 
 # Navigation
-1. To see logs of a docker container 
+1. To see logs of all docker containers 
 ```bash
 make logs
 ```  
 
-2. To open the database inside your shell
+2. To open the database shells:
+- **MariaDB:**
+  ```bash
+  make shell-mariadb
+  ```
+- **MongoDB:**
+  ```bash
+  make shell-mongodb
+  ```
+
+3. To execute any SQL query in MariaDB:
 ```bash
-make shell
+make run-sql SQL=path/to/sql
 ```
 
-3. To execute any sql query without opening database
-```bash
-make run SQL=path/to/sql
-```
-If running SELECT
-```bash
-make run SQL=path/to/sql | less
-```
+# NoSQL Design
+For details on the NoSQL schema design and migration strategy, see [NOSQL_DESIGN.md](./NOSQL_DESIGN.md).
 
 # Cleanup
 ```bash

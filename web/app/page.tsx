@@ -4,6 +4,7 @@ import { Badge } from "@/components/ui/badge";
 import { AdminPanel } from "@/components/AdminPanel";
 import { pingMariaDB } from "@/lib/mariadb";
 import { pingMongoDB } from "@/lib/mongodb";
+import { getMode } from "@/lib/appState";
 
 export const dynamic = "force-dynamic";
 
@@ -20,7 +21,7 @@ async function getStatus() {
   } catch {
     mongodb = false;
   }
-  return { mariadb, mongodb, dbMode: process.env.DB_MODE ?? "sql" };
+  return { mariadb, mongodb, dbMode: await getMode() };
 }
 
 function StatusBadge({ ok }: { ok: boolean }) {

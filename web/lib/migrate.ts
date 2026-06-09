@@ -162,6 +162,10 @@ export async function migrateToMongo(): Promise<MigrationSummary> {
   if (albumDocs.length > 0) await db.collection("albums").insertMany(albumDocs);
   if (playlistDocs.length > 0) await db.collection("playlists").insertMany(playlistDocs);
 
+  await db
+    .collection("users")
+    .createIndex({ "listener_info.premium_status": 1, "listener_info.region": 1 });
+
   await setMode("nosql");
 
   return {

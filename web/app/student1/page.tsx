@@ -1,8 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -51,10 +52,21 @@ export default function Student1Page() {
   const [loadingReport, setLoadingReport] = useState(false);
   const [hasRun, setHasRun] = useState(false);
 
+  const [mode, setMode] = useState<"sql" | "nosql">("sql");
+
+  useEffect(() => {
+    fetch("/api/admin/status")
+      .then((res) => res.json())
+      .then((data) => setMode(data.dbMode === "nosql" ? "nosql" : "sql"))
+      .catch(() => setMode("sql"));
+  }, []);
+
+  const apiBase = mode === "nosql" ? "/api/nosql/student1" : "/api/student1";
+
   async function loadReport(targetMembership: string) {
     setLoadingReport(true);
     try {
-      const res = await fetch(`/api/student1/analytics?membership=${encodeURIComponent(targetMembership)}`);
+      const res = await fetch(`${apiBase}/analytics?membership=${encodeURIComponent(targetMembership)}`);
       const data = await res.json();
       if (!res.ok || !data.ok) throw new Error(data.error ?? "Report failed");
       setRows(data.rows);
@@ -70,7 +82,7 @@ export default function Student1Page() {
     e.preventDefault();
     setSubmitting(true);
     try {
-      const res = await fetch("/api/student1/register", {
+      const res = await fetch(`${apiBase}/register`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ username, email, password, region }),
@@ -97,7 +109,10 @@ export default function Student1Page() {
         <Link href="/" className="text-sm underline underline-offset-4">
           ← Home
         </Link>
-        <h1 className="text-3xl font-bold">Student 1 — Oleksandr Burtyn</h1>
+        <div className="flex items-center gap-3">
+          <h1 className="text-3xl font-bold">Student 1 — Oleksandr Burtyn</h1>
+          <Badge variant="secondary" className="uppercase">{mode}</Badge>
+        </div>
         <p className="text-muted-foreground">Register as a New Listener &amp; Regional Engagement report.</p>
       </div>
 

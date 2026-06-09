@@ -1,7 +1,7 @@
 import { PoolConnection } from "mysql2/promise";
 import { pool } from "@/lib/mariadb";
+import { REGIONS } from "@/lib/constants";
 
-const REGIONS = ["North America", "Europe", "Asia", "South America", "Africa", "Oceania"];
 const GENRES = ["Pop", "Rock", "Hip-Hop", "Jazz", "Electronic", "Classical", "Indie", "Synthwave"];
 const SUBSCRIPTION_TYPES = ["Free", "Individual", "Family", "Student", "Duo"];
 const PLAYLIST_NAMES = ["Workout", "Chill", "Party", "Focus", "Throwback", "Road Trip", "Sleep", "Morning Coffee"];
@@ -30,6 +30,12 @@ function randomDate(startYear: number, endYear: number): string {
   const month = String(randInt(1, 12)).padStart(2, "0");
   const day = String(randInt(1, 28)).padStart(2, "0");
   return `${year}-${month}-${day}`;
+}
+
+function randomPastTimestamp(maxDaysAgo: number, minDaysAgo: number): string {
+  const days = randInt(minDaysAgo, maxDaysAgo);
+  const date = new Date(Date.now() - days * 24 * 60 * 60 * 1000);
+  return date.toISOString().slice(0, 19).replace("T", " ");
 }
 
 async function truncateAll(conn: PoolConnection): Promise<void> {
@@ -73,13 +79,19 @@ export async function seedDatabase(): Promise<SeedSummary> {
     const artistCount = 10;
     const totalUsers = listenerCount + artistCount;
 
-    const userRows: [string, string, string, number][] = [];
+    const userRows: [string, string, string, number, string][] = [];
     for (let i = 1; i <= totalUsers; i++) {
       const name = `user${i}`;
-      userRows.push([name, `${name}@spotify.test`, `pass_${name}`, randInt(0, 5000)]);
+      userRows.push([
+        name,
+        `${name}@spotify.test`,
+        `pass_${name}`,
+        randInt(0, 5000),
+        randomPastTimestamp(720, 7),
+      ]);
     }
     await conn.query(
-      "INSERT INTO user (username, email, password, follower_count) VALUES ?",
+      "INSERT INTO user (username, email, password, follower_count, join_date) VALUES ?",
       [userRows]
     );
 

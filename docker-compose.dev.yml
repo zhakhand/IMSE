@@ -1,0 +1,31 @@
+services:
+  mariadb:
+    build:
+      context: .
+      dockerfile: db/Dockerfile
+    container_name: mariadb_ise
+    environment:
+      MYSQL_ROOT_PASSWORD: supersecretpassword123
+      MYSQL_DATABASE: spotify
+      MYSQL_USER: admin
+      MYSQL_PASSWORD: admin123
+    ports:
+      - "3306:3306"
+    volumes:
+      - mariadb_data:/var/lib/mysql
+
+  mongodb:
+    image: mongo:latest
+    container_name: mongodb_ise
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: admin
+      MONGO_INITDB_ROOT_PASSWORD: admin123
+      MONGO_INITDB_DATABASE: spotify_nosql
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongodb_data:/data/db
+
+volumes:
+  mariadb_data:
+  mongodb_data:

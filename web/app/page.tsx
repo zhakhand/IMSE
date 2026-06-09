@@ -73,8 +73,12 @@ export default async function Home() {
           <Link className="underline underline-offset-4" href="/student1">
             Student 1 — Register Listener &amp; Regional Engagement
           </Link>
-          <span className="text-muted-foreground text-sm">Student 2 — coming soon</span>
-          <span className="text-muted-foreground text-sm">Student 3 — coming soon</span>
+          <Link className="underline underline-offset-4" href="/student2">
+            Student 2 — Create Playlist &amp; Playlist Activity
+          </Link>
+          <Link className="underline underline-offset-4" href="/student3">
+            Student 3 — Add Album &amp; Artist Collaborations
+          </Link>
         </CardContent>
       </Card>
     </main>

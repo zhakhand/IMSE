@@ -1,17 +1,21 @@
 services:
   mariadb:
-    image: mariadb:latest
+    build:
+      context: .
+      dockerfile: db/Dockerfile
     container_name: mariadb_ise
     environment:
       MYSQL_ROOT_PASSWORD: supersecretpassword123
       MYSQL_DATABASE: spotify
       MYSQL_USER: admin
       MYSQL_PASSWORD: admin123
-    ports:
-      - "3306:3306"
     volumes:
-      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
-      - mariadb:/var/lib/mysql
+      - mariadb_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
 
   mongodb:
     image: mongo:latest
@@ -20,21 +24,51 @@ services:
       MONGO_INITDB_ROOT_USERNAME: admin
       MONGO_INITDB_ROOT_PASSWORD: admin123
       MONGO_INITDB_DATABASE: spotify_nosql
-    ports:
-      - "27017:27017"
     volumes:
       - mongodb_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "-u", "admin", "-p", "admin123", "--authenticationDatabase", "admin", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  web:
+    build:
+      context: ./web
+      dockerfile: Dockerfile
+    container_name: web_ise
+    environment:
+      MARIADB_HOST: mariadb
+      MARIADB_PORT: 3306
+      MARIADB_USER: admin
+      MARIADB_PASSWORD: admin123
+      MARIADB_DATABASE: spotify
+      MONGODB_HOST: mongodb
+      MONGODB_PORT: 27017
+      MONGODB_USER: admin
+      MONGODB_PASSWORD: admin123
+      MONGODB_DATABASE: spotify_nosql
+    depends_on:
+      mariadb:
+        condition: service_healthy
+      mongodb:
+        condition: service_healthy
+
+  proxy:
+    build:
+      context: .
+      dockerfile: proxy/Dockerfile
+    container_name: proxy_ise
+    ports:
+      - "443:443"
+    volumes:
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - web
 
 volumes:
-  mariadb:
-    driver: local
-    driver_opts:
-      type: none
-      device: ${HOME}/data/mariadb
-      o: bind
+  mariadb_data:
   mongodb_data:
-    driver: local
-    driver_opts:
-      type: none
-      device: ${HOME}/data/mongodb
-      o: bind
+  caddy_data:
+  caddy_config:

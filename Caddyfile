@@ -1,0 +1,10 @@
+{
+	auto_https disable_redirects
+}
+
+:443 {
+	tls internal {
+		on_demand
+	}
+	reverse_proxy web:3000
+}

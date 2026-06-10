@@ -18,8 +18,9 @@ services:
       retries: 10
 
   mongodb:
-    image: mongo:latest
+    image: mongo:7.0
     container_name: mongodb_ise
+    restart: always
     environment:
       MONGO_INITDB_ROOT_USERNAME: admin
       MONGO_INITDB_ROOT_PASSWORD: admin123

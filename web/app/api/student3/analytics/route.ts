@@ -16,7 +16,14 @@ function buildQuery(genre: string): { sql: string; params: unknown[] } {
     SELECT
         u.username,
         COUNT(DISTINCT s.id) AS collab_songs,
-        COUNT(DISTINCT a.id) AS albums
+        COUNT(DISTINCT a.id) AS albums,
+        (COUNT(DISTINCT s.id) / (
+            SELECT COUNT(DISTINCT s2.id)
+            FROM song s2
+            JOIN album a2 ON a2.id = s2.album_id
+            WHERE s2.id IN (SELECT song_id FROM song_artist GROUP BY song_id HAVING COUNT(*) > 1)
+            ${genre === 'all' ? '' : 'AND a2.genre = ?'}
+        ) * 100) AS percentage
     FROM artist ar
     JOIN user u ON u.id = ar.user_id
     JOIN song_artist sa ON sa.artist_id = ar.user_id
@@ -28,7 +35,9 @@ function buildQuery(genre: string): { sql: string; params: unknown[] } {
     HAVING collab_songs > 0
     ORDER BY collab_songs DESC, u.username ASC
   `;
-  return { sql, params };
+  
+  const finalParams = genre === 'all' ? params : [params[0], ...params];
+  return { sql, params: finalParams };
 }
 
 export async function GET(request: NextRequest) {

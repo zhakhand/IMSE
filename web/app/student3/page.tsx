@@ -26,7 +26,7 @@ import { toast } from "sonner";
 
 type Artist = { id: number; username: string };
 type SongRow = { title: string; duration: string; bpm: string };
-type ReportRow = { username: string; collab_songs: number; albums: number };
+type ReportRow = { username: string; collab_songs: number; albums: number; percentage: number };
 
 export default function Student3Page() {
   const [mode, setMode] = useState<"sql" | "nosql">("sql");
@@ -265,12 +265,13 @@ export default function Student3Page() {
                   <TableHead>Artist</TableHead>
                   <TableHead className="text-right">Collaborative Songs</TableHead>
                   <TableHead className="text-right">Albums</TableHead>
+                  <TableHead className="text-right">Involvement (%)</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {rows.length === 0 ? (
                   <TableRow>
-                    <TableCell colSpan={3} className="text-center text-muted-foreground">
+                    <TableCell colSpan={4} className="text-center text-muted-foreground">
                       No collaborations for this filter.
                     </TableCell>
                   </TableRow>
@@ -280,6 +281,7 @@ export default function Student3Page() {
                       <TableCell className="font-medium">{row.username}</TableCell>
                       <TableCell className="text-right">{row.collab_songs}</TableCell>
                       <TableCell className="text-right">{row.albums}</TableCell>
+                      <TableCell className="text-right">{Number(row.percentage).toFixed(1)}%</TableCell>
                     </TableRow>
                   ))
                 )}

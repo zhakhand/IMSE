@@ -15,18 +15,36 @@ function buildPipeline(genre: string): Document[] {
     { $unwind: "$songs" },
     { $match: { $expr: { $gt: [{ $size: "$songs.artists" }, 1] } } },
     {
-      $project: {
-        albumId: "$rdbms_id",
-        songId: "$songs.rdbms_id",
-        artists: "$songs.artists",
+      $facet: {
+        artistStats: [
+          { $unwind: "$songs.artists" },
+          {
+            $group: {
+              _id: "$songs.artists",
+              collab_songs_list: { $addToSet: "$songs.rdbms_id" },
+              albums_list: { $addToSet: "$rdbms_id" },
+            },
+          },
+        ],
+        totalCollabSongs: [
+          { $group: { _id: "$songs.rdbms_id" } },
+          { $count: "count" },
+        ],
       },
     },
-    { $unwind: "$artists" },
+    { $unwind: "$totalCollabSongs" },
+    { $unwind: "$artistStats" },
     {
-      $group: {
-        _id: "$artists",
-        collab_songs: { $addToSet: "$songId" },
-        albums: { $addToSet: "$albumId" },
+      $project: {
+        _id: "$artistStats._id",
+        collab_songs: { $size: "$artistStats.collab_songs_list" },
+        albums: { $size: "$artistStats.albums_list" },
+        percentage: {
+          $multiply: [
+            { $divide: [{ $size: "$artistStats.collab_songs_list" }, "$totalCollabSongs.count"] },
+            100,
+          ],
+        },
       },
     },
     {
@@ -42,8 +60,9 @@ function buildPipeline(genre: string): Document[] {
       $project: {
         _id: 0,
         username: "$artist.username",
-        collab_songs: { $size: "$collab_songs" },
-        albums: { $size: "$albums" },
+        collab_songs: 1,
+        albums: 1,
+        percentage: { $round: ["$percentage", 2] },
       },
     },
     { $sort: { collab_songs: -1, username: 1 } },

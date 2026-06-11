@@ -60,7 +60,7 @@ export async function POST(request: NextRequest) {
       listener_info: {
         region,
         premium_status: false,
-        subscription: null,
+        subscriptions: [],
       },
     });
 

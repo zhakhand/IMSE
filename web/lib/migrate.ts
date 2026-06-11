@@ -52,8 +52,11 @@ export async function migrateToMongo(): Promise<MigrationSummary> {
   const artistByUser = new Map<number, RowDataPacket>();
   for (const a of artists) artistByUser.set(a.user_id, a);
 
-  const subscriptionByListener = new Map<number, RowDataPacket>();
-  for (const s of subscriptions) subscriptionByListener.set(s.listener_id, s);
+  const subscriptionsByListener = new Map<number, RowDataPacket[]>();
+  for (const s of subscriptions) {
+    if (!subscriptionsByListener.has(s.listener_id)) subscriptionsByListener.set(s.listener_id, []);
+    subscriptionsByListener.get(s.listener_id)!.push(s);
+  }
 
   const followingByUser = new Map<number, number[]>();
   const followersByUser = new Map<number, number[]>();
@@ -77,18 +80,25 @@ export async function migrateToMongo(): Promise<MigrationSummary> {
 
     const listener = listenerByUser.get(u.id);
     if (listener) {
-      const sub = subscriptionByListener.get(u.id);
+      const subs = subscriptionsByListener.get(u.id) ?? [];
+      // Sort subscriptions by billing_date descending to identify the latest one
+      const sortedSubs = [...subs].sort((a, b) => {
+        const dateA = new Date(a.billing_date).getTime();
+        const dateB = new Date(b.billing_date).getTime();
+        return dateB - dateA;
+      });
+
       doc.listener_info = {
         region: listener.region,
         premium_status: bitToBool(listener.premium_status),
-        subscription: sub
-          ? {
-              type: sub.type,
-              billing_fee: Number(sub.billing_fee),
-              billing_date: sub.billing_date,
-              payment_status: bitToBool(sub.payment_status),
-            }
-          : null,
+        subscriptions: sortedSubs.map((sub, index) => ({
+          subscription_no: sub.subscription_no,
+          type: sub.type,
+          billing_fee: Number(sub.billing_fee),
+          billing_date: sub.billing_date,
+          payment_status: bitToBool(sub.payment_status),
+          is_active: index === 0, // The first one in the sorted list is the most recent
+        })),
       };
     }
 

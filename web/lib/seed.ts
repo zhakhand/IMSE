@@ -104,15 +104,29 @@ export async function seedDatabase(): Promise<SeedSummary> {
     const artistRows = artistIds.map((id) => [id, `Artist biography for user ${id}.`, randInt(0, 1)]);
     await conn.query("INSERT INTO artist (user_id, artist_bio, verified_status) VALUES ?", [artistRows]);
 
-    const subscriptionRows = listenerIds.map((id) => [
-      pick(SUBSCRIPTION_TYPES),
-      Number((Math.random() * 15 + 4.99).toFixed(2)),
-      randomDate(2024, 2026),
-      id,
-      randInt(0, 1),
-    ]);
+    const subscriptionRows: [number, string, number, string, number, number][] = [];
+    for (const id of listenerIds) {
+      const count = randInt(1, 4);
+      // Generate dates in descending order to easily pick the "current" one
+      const dates: string[] = [];
+      for (let s = 0; s < count; s++) {
+        dates.push(randomDate(2023, 2026));
+      }
+      dates.sort((a, b) => b.localeCompare(a)); // Sort descending (latest first)
+
+      for (let s = 1; s <= count; s++) {
+        subscriptionRows.push([
+          s, // subscription_no
+          pick(SUBSCRIPTION_TYPES),
+          Number((Math.random() * 15 + 4.99).toFixed(2)),
+          dates[s - 1], // Assign the sorted dates
+          id,
+          randInt(0, 1),
+        ]);
+      }
+    }
     await conn.query(
-      "INSERT INTO subscription (type, billing_fee, billing_date, listener_id, payment_status) VALUES ?",
+      "INSERT INTO subscription (subscription_no, type, billing_fee, billing_date, listener_id, payment_status) VALUES ?",
       [subscriptionRows]
     );
 

@@ -85,11 +85,12 @@ CREATE TABLE IF NOT EXISTS playlist_song(
 
 
 CREATE TABLE IF NOT EXISTS subscription(
-  id INT AUTO_INCREMENT PRIMARY KEY,
+  subscription_no INT NOT NULL,
+  listener_id INT NOT NULL,
   type VARCHAR(50) NOT NULL,
   billing_fee DECIMAL(10, 2) NOT NULL,
   billing_date DATE NOT NULL,
-  listener_id INT UNIQUE NOT NULL,
   payment_status BIT DEFAULT 0,
+  PRIMARY KEY(listener_id, subscription_no),
   FOREIGN KEY(listener_id) REFERENCES listener(user_id) ON DELETE CASCADE
 );

@@ -166,6 +166,10 @@ export async function migrateToMongo(): Promise<MigrationSummary> {
     .collection("users")
     .createIndex({ "listener_info.premium_status": 1, "listener_info.region": 1 });
 
+  // Student 2
+  await db.collection("users").createIndex({ rdbms_id: 1 });
+  await db.collection("albums").createIndex({ "songs.rdbms_id": 1 });
+
   await setMode("nosql");
 
   return {
